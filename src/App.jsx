@@ -105,7 +105,7 @@ function Toast({ message, type, onDismiss }) {
   return (
     <div className={`fixed top-4 right-4 z-50 ${bg} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-[slideIn_0.3s_ease]`}>
       <span className="text-sm font-medium">{message}</span>
-      <button onClick={onDismiss} className="opacity-70 hover:opacity-100"><X size={14} /></button>
+      <button aria-label="Dismiss message" title="Dismiss message" onClick={onDismiss} className="opacity-70 hover:opacity-100"><X size={14} /></button>
     </div>
   );
 }
@@ -350,9 +350,9 @@ function Sidebar({
         <input ref={searchRef} type="text" value={query} onChange={e => setQuery(e.target.value)}
           placeholder="Search for places ..."
           className="bg-transparent outline-none text-sm w-full placeholder-gray-400 dark:placeholder-gray-500 font-medium text-gray-800 dark:text-white" />
-        {query && <button type="button" onClick={() => { setQuery(''); searchRef.current?.focus(); }} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"><X size={16} /></button>}
+        {query && <button type="button" aria-label="Clear search" title="Clear search" onClick={() => { setQuery(''); searchRef.current?.focus(); }} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"><X size={16} /></button>}
         <span className="hidden sm:inline-block border border-gray-200 dark:border-gray-700 rounded px-1.5 py-0.5 text-[10px] font-mono text-gray-400 bg-gray-50/80 dark:bg-gray-800/80">/</span>
-        <button type="button" onClick={getCurrentLocation} disabled={geolocating} className={`bg-gray-100 dark:bg-gray-800 p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex-shrink-0 ${geolocating ? 'animate-pulse' : 'cursor-pointer'}`} title="Get current location">
+        <button type="button" aria-label="Get current location" onClick={getCurrentLocation} disabled={geolocating} className={`bg-gray-100 dark:bg-gray-800 p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex-shrink-0 ${geolocating ? 'animate-pulse' : 'cursor-pointer'}`} title="Get current location">
           {geolocating ? <Loader2 size={16} className="text-blue-500 animate-spin" /> : <MapPin size={16} className="text-gray-600 dark:text-gray-400" />}
         </button>
       </form>
@@ -362,11 +362,11 @@ function Sidebar({
           <h3 className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 px-1">Saved Locations</h3>
           <div className="flex flex-wrap gap-1.5">
             {savedLocations.map(loc => (
-              <button key={loc} onClick={() => { search(loc); setQuery(''); }}
+              <div key={loc}
                 className="group inline-flex items-center gap-1 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium px-2.5 py-1 rounded-full transition-colors">
-                <span>{loc}</span>
-                <span onClick={(e) => { e.stopPropagation(); removeSavedLocation(loc); }} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity"><X size={12} /></span>
-              </button>
+                <span role="button" tabIndex={0} aria-label={`Search for ${loc}`} onClick={() => { search(loc); setQuery(''); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); search(loc); setQuery(''); } }} className="cursor-pointer outline-none">{loc}</span>
+                <span role="button" tabIndex={0} aria-label="Remove saved location" title="Remove saved location" onClick={(e) => { e.stopPropagation(); removeSavedLocation(loc); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); removeSavedLocation(loc); } }} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity cursor-pointer outline-none"><X size={12} /></span>
+              </div>
             ))}
           </div>
         </div>
@@ -410,7 +410,7 @@ function Sidebar({
 
       <div className="mt-6 relative">
         <CityImage cityName={locName} />
-        <button onClick={toggleSaved}
+        <button aria-label={pinned ? 'Unpin location' : 'Pin location'} onClick={toggleSaved}
           className={`absolute top-2 right-2 p-1.5 rounded-full transition-colors ${pinned ? 'bg-yellow-400 text-white' : 'bg-white/80 dark:bg-gray-900/80 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-900'}`}
           title={pinned ? 'Unpin location' : 'Pin location'}>
           {pinned ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
@@ -464,10 +464,10 @@ function MainContent({ data, unit, toggleUnit, loading, refresh, darkMode, toggl
             className={`transition-colors pb-1 ${view === 'week' ? 'text-gray-900 dark:text-white border-b-2 border-gray-900 dark:border-white' : 'text-gray-400 dark:text-gray-600 hover:text-gray-900 dark:hover:text-gray-300'}`}>Week</button>
         </div>
         <div className="flex gap-3 items-center">
-          <button onClick={refresh} className="w-9 h-9 rounded-full bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 shadow-sm border border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-center" title="Refresh weather">
+          <button aria-label="Refresh weather" onClick={refresh} className="w-9 h-9 rounded-full bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 shadow-sm border border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-center" title="Refresh weather">
             <RefreshCw size={15} />
           </button>
-          <button onClick={toggleDarkMode} className="w-9 h-9 rounded-full bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 shadow-sm border border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-center" title="Toggle theme">
+          <button aria-label="Toggle theme" onClick={toggleDarkMode} className="w-9 h-9 rounded-full bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 shadow-sm border border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-center" title="Toggle theme">
             {darkMode ? <Sun size={15} /> : <Moon size={15} />}
           </button>
           <div className="flex bg-gray-100 dark:bg-gray-800 rounded-full p-1 shadow-sm gap-1">
