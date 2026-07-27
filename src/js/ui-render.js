@@ -37,26 +37,43 @@ export function getWeatherIconColor(iconName) {
 }
 
 // Fetch weather info for a saved location to show current temp
-async function getSavedLocationWeather(city) {
+function getSavedLocationWeather(city) {
   if (savedWeatherCache.has(city)) {
-    return savedWeatherCache.get(city);
+    const cachedPromise = savedWeatherCache.get(city);
+    // Move to end of Map to update LRU order
+    savedWeatherCache.delete(city);
+    savedWeatherCache.set(city, cachedPromise);
+    return cachedPromise;
   }
-  try {
-    const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`);
-    if (response.ok) {
-      const data = await response.json();
-      const current = data.currentConditions || data.days[0].hours[0];
-      const result = {
-        temp: current.temp,
-        icon: current.icon
-      };
-      savedWeatherCache.set(city, result);
-      return result;
+
+  const fetchPromise = (async () => {
+    try {
+      const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`);
+      if (response.ok) {
+        const data = await response.json();
+        const current = data.currentConditions || data.days[0].hours[0];
+        return {
+          temp: current.temp,
+          icon: current.icon
+        };
+      }
+    } catch (e) {
+      console.error(`Failed to fetch weather for saved city ${city}:`, e);
     }
-  } catch (e) {
-    console.error(`Failed to fetch weather for saved city ${city}:`, e);
+
+    // Remove from cache on failure so we can retry later
+    savedWeatherCache.delete(city);
+    return null;
+  })();
+
+  // LRU eviction
+  if (savedWeatherCache.size >= 50) {
+    const oldestKey = savedWeatherCache.keys().next().value;
+    savedWeatherCache.delete(oldestKey);
   }
-  return null;
+
+  savedWeatherCache.set(city, fetchPromise);
+  return fetchPromise;
 }
 
 // Helper to animate metric numbers counting up from 0
