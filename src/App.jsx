@@ -48,8 +48,13 @@ function fmtTime(str) {
   return `${h % 12 || 12}:${min} ${ampm}`;
 }
 
+// ⚡ Bolt: Cache Intl.DateTimeFormat instances to avoid costly initialization on every format call
+const shortWeekdayFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
+const longWeekdayFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
+const timeFormatter = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit' });
+
 function fmtDate(datetime) {
-  return new Date(datetime + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short' });
+  return shortWeekdayFormatter.format(new Date(datetime + 'T00:00:00'));
 }
 
 function fmtLastUpdated(date) {
@@ -57,7 +62,7 @@ function fmtLastUpdated(date) {
   const mins = Math.floor((Date.now() - date.getTime()) / 60000);
   if (mins < 1) return 'Just now';
   if (mins < 60) return `${mins}m ago`;
-  return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return timeFormatter.format(date);
 }
 
 function aqiLabel(aqi) {
@@ -333,8 +338,8 @@ function Sidebar({
   const current = data?.currentConditions || {};
   const today = data?.days?.[0] || {};
   const locName = data?.resolvedAddress || '';
-  const dateStr = clock.toLocaleDateString('en-US', { weekday: 'long' });
-  const timeStr = clock.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = longWeekdayFormatter.format(clock);
+  const timeStr = timeFormatter.format(clock);
   const pinned = isSaved();
 
   useEffect(() => {
